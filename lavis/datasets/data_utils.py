@@ -1,8 +1,8 @@
 """
- Copyright (c) 2022, salesforce.com, inc.
- All rights reserved.
- SPDX-License-Identifier: BSD-3-Clause
- For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
+Copyright (c) 2022, salesforce.com, inc.
+All rights reserved.
+SPDX-License-Identifier: BSD-3-Clause
+For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
 """
 
 import gzip
@@ -11,43 +11,43 @@ import os
 import random as rnd
 import tarfile
 import zipfile
-import cv2
 
-import decord
-import webdataset as wds
+import cv2
 import numpy as np
 import torch
-from torch.utils.data.dataset import IterableDataset, ChainDataset
-from decord import VideoReader
-from lavis.common.registry import registry
-from lavis.datasets.datasets.base_dataset import ConcatDataset
+import webdataset as wds
+from torch.utils.data.dataset import ChainDataset, IterableDataset
 from tqdm import tqdm
 
-decord.bridge.set_bridge("torch")
+from lavis.common.registry import registry
+from lavis.datasets.datasets.base_dataset import ConcatDataset
+
 MAX_INT = registry.get("MAX_INT")
 
 
-def load_video(video_path, n_frms=MAX_INT, height=-1, width=-1, sampling="uniform"):
-    vr = VideoReader(uri=video_path, height=height, width=width)
+# def load_video(
+#     video_path, n_frms=MAX_INT, height=-1, width=-1, sampling="uniform"
+# ):
+#     vr = VideoReader(uri=video_path, height=height, width=width)
 
-    vlen = len(vr)
-    start, end = 0, vlen
+#     vlen = len(vr)
+#     start, end = 0, vlen
 
-    n_frms = min(n_frms, vlen)
+#     n_frms = min(n_frms, vlen)
 
-    if sampling == "uniform":
-        indices = np.arange(start, end, vlen / n_frms).astype(int)
-    elif sampling == "headtail":
-        indices_h = sorted(rnd.sample(range(vlen // 2), n_frms // 2))
-        indices_t = sorted(rnd.sample(range(vlen // 2, vlen), n_frms // 2))
-        indices = indices_h + indices_t
-    else:
-        raise NotImplementedError
+#     if sampling == "uniform":
+#         indices = np.arange(start, end, vlen / n_frms).astype(int)
+#     elif sampling == "headtail":
+#         indices_h = sorted(rnd.sample(range(vlen // 2), n_frms // 2))
+#         indices_t = sorted(rnd.sample(range(vlen // 2, vlen), n_frms // 2))
+#         indices = indices_h + indices_t
+#     else:
+#         raise NotImplementedError
 
-    # get_batch -> T, H, W, C
-    frms = vr.get_batch(indices).permute(3, 0, 1, 2).float()  # (C, T, H, W)
+#     # get_batch -> T, H, W, C
+#     frms = vr.get_batch(indices).permute(3, 0, 1, 2).float()  # (C, T, H, W)
 
-    return frms
+#     return frms
 
 
 def apply_to_sample(f, sample):
@@ -136,9 +136,9 @@ def concat_datasets(datasets):
     # concatenate datasets in the same split
     for split_name in datasets:
         if split_name != "train":
-            assert (
-                len(datasets[split_name]) == 1
-            ), "Do not support multiple {} datasets.".format(split_name)
+            assert len(datasets[split_name]) == 1, (
+                "Do not support multiple {} datasets.".format(split_name)
+            )
             datasets[split_name] = datasets[split_name][0]
         else:
             iterable_datasets, map_datasets = [], []
@@ -160,16 +160,22 @@ def concat_datasets(datasets):
             # if len(iterable_datasets) > 0:
             # concatenate map-style datasets and iterable-style datasets separately
             chained_datasets = (
-                ChainDataset(iterable_datasets) if len(iterable_datasets) > 0 else None
+                ChainDataset(iterable_datasets)
+                if len(iterable_datasets) > 0
+                else None
             )
             concat_datasets = (
                 ConcatDataset(map_datasets) if len(map_datasets) > 0 else None
             )
 
             train_datasets = concat_datasets, chained_datasets
-            train_datasets = tuple([x for x in train_datasets if x is not None])
+            train_datasets = tuple(
+                [x for x in train_datasets if x is not None]
+            )
             train_datasets = (
-                train_datasets[0] if len(train_datasets) == 1 else train_datasets
+                train_datasets[0]
+                if len(train_datasets) == 1
+                else train_datasets
             )
 
             datasets[split_name] = train_datasets
@@ -242,7 +248,10 @@ def extract_archive(from_path, to_path=None, overwrite=False):
         default_block_size = 65536
         filename = from_path[:-3]
         files = [filename]
-        with gzip.open(from_path, "rb") as gzfile, open(filename, "wb") as d_file:
+        with (
+            gzip.open(from_path, "rb") as gzfile,
+            open(filename, "wb") as d_file,
+        ):
             while True:
                 block = gzfile.read(default_block_size)
                 if not block:
@@ -276,7 +285,9 @@ def save_frames_grid(img_array, out_path):
             "Supports only (b,t,c,h,w)-shaped inputs. First two dimensions can be ignored."
         )
 
-    assert img_array.shape[1] == 3, "Exepcting input shape of (H, W, 3), i.e. RGB-only."
+    assert img_array.shape[1] == 3, (
+        "Exepcting input shape of (H, W, 3), i.e. RGB-only."
+    )
 
     grid = make_grid(img_array)
     ndarr = grid.permute(1, 2, 0).to("cpu", torch.uint8).numpy()
@@ -286,7 +297,14 @@ def save_frames_grid(img_array, out_path):
     img.save(out_path)
 
 
-def uniform_frame_sampling(video_path, num_frames, target_height, target_width, start_time=None, end_time=None):
+def uniform_frame_sampling(
+    video_path,
+    num_frames,
+    target_height,
+    target_width,
+    start_time=None,
+    end_time=None,
+):
     cap = cv2.VideoCapture(video_path)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     frame_rate = cap.get(cv2.CAP_PROP_FPS)
@@ -298,7 +316,13 @@ def uniform_frame_sampling(video_path, num_frames, target_height, target_width, 
 
     start_frame = int(start_time * frame_rate)
     end_frame = int(end_time * frame_rate)
-    frame_indices = list(range(start_frame, end_frame + 1, (end_frame - start_frame + 1) // num_frames))
+    frame_indices = list(
+        range(
+            start_frame,
+            end_frame + 1,
+            (end_frame - start_frame + 1) // num_frames,
+        )
+    )
 
     frames = []
     for frame_index in frame_indices:
@@ -313,7 +337,14 @@ def uniform_frame_sampling(video_path, num_frames, target_height, target_width, 
     return frames
 
 
-def head_tail_frame_sampling(video_path, num_frames, target_height, target_width, start_time=None, end_time=None):
+def head_tail_frame_sampling(
+    video_path,
+    num_frames,
+    target_height,
+    target_width,
+    start_time=None,
+    end_time=None,
+):
     cap = cv2.VideoCapture(video_path)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     frame_rate = cap.get(cv2.CAP_PROP_FPS)
@@ -325,7 +356,14 @@ def head_tail_frame_sampling(video_path, num_frames, target_height, target_width
 
     start_frame = int(start_time * frame_rate)
     end_frame = int(end_time * frame_rate)
-    frame_indices = [start_frame] + [start_frame + (end_frame - start_frame) // (num_frames - 1) * i for i in range(1, num_frames - 1)] + [end_frame]
+    frame_indices = (
+        [start_frame]
+        + [
+            start_frame + (end_frame - start_frame) // (num_frames - 1) * i
+            for i in range(1, num_frames - 1)
+        ]
+        + [end_frame]
+    )
 
     frames = []
     for frame_index in frame_indices:
@@ -339,13 +377,37 @@ def head_tail_frame_sampling(video_path, num_frames, target_height, target_width
     cap.release()
     if len(frames) == 0:
         return None
-    return torch.stack([torch.tensor(f).permute(2,0,1).float() for f in frames], dim=1)
+    return torch.stack(
+        [torch.tensor(f).permute(2, 0, 1).float() for f in frames], dim=1
+    )
 
 
-def load_clip(video_path, num_frames, target_height, target_width, start_time=None, end_time=None, sampling="headtail"):
+def load_clip(
+    video_path,
+    num_frames,
+    target_height,
+    target_width,
+    start_time=None,
+    end_time=None,
+    sampling="headtail",
+):
     if sampling == "headtail":
-        return head_tail_frame_sampling(video_path, num_frames, target_height, target_width, start_time, end_time)
+        return head_tail_frame_sampling(
+            video_path,
+            num_frames,
+            target_height,
+            target_width,
+            start_time,
+            end_time,
+        )
     elif sampling == "uniform":
-        return uniform_frame_sampling(video_path, num_frames, target_height, target_width, start_time, end_time)
+        return uniform_frame_sampling(
+            video_path,
+            num_frames,
+            target_height,
+            target_width,
+            start_time,
+            end_time,
+        )
     else:
         raise NotImplementedError

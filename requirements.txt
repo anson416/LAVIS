@@ -1,5 +1,4 @@
 contexttimer
-decord
 diffusers==0.16.0
 easydict==1.9
 einops>=0.4.1

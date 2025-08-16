@@ -1,41 +1,41 @@
 """
- Copyright (c) 2022, salesforce.com, inc.
- All rights reserved.
- SPDX-License-Identifier: BSD-3-Clause
- For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
+Copyright (c) 2022, salesforce.com, inc.
+All rights reserved.
+SPDX-License-Identifier: BSD-3-Clause
+For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
 """
 
-from lavis.processors.base_processor import BaseProcessor
-
+from lavis.common.registry import registry
 from lavis.processors.alpro_processors import (
-    AlproVideoTrainProcessor,
+    # AlproVideoTrainProcessor,
     AlproVideoEvalProcessor,
 )
-from lavis.processors.blip_processors import (
-    BlipImageTrainProcessor,
-    Blip2ImageTrainProcessor,
-    BlipImageEvalProcessor,
-    BlipCaptionProcessor,
-)
+from lavis.processors.audio_processors import BeatsAudioProcessor
+from lavis.processors.base_processor import BaseProcessor
 from lavis.processors.blip_diffusion_processors import (
     BlipDiffusionInputImageProcessor,
     BlipDiffusionTargetImageProcessor,
 )
-from lavis.processors.gpt_processors import (
-    GPTVideoFeatureProcessor,
-    GPTDialogueProcessor,
+from lavis.processors.blip_processors import (
+    Blip2ImageTrainProcessor,
+    BlipCaptionProcessor,
+    BlipImageEvalProcessor,
+    BlipImageTrainProcessor,
 )
 from lavis.processors.clip_processors import ClipImageTrainProcessor
-from lavis.processors.audio_processors import BeatsAudioProcessor
+from lavis.processors.gpt_processors import (
+    GPTDialogueProcessor,
+    GPTVideoFeatureProcessor,
+)
+from lavis.processors.instruction_text_processors import (
+    BlipInstructionProcessor,
+)
 from lavis.processors.ulip_processors import ULIPPCProcessor
-from lavis.processors.instruction_text_processors import BlipInstructionProcessor
-
-from lavis.common.registry import registry
 
 __all__ = [
     "BaseProcessor",
     # ALPRO
-    "AlproVideoTrainProcessor",
+    # "AlproVideoTrainProcessor",
     "AlproVideoEvalProcessor",
     # BLIP
     "BlipImageTrainProcessor",
