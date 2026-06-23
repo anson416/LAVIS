@@ -1,6 +1,9 @@
 import h5py
 import numpy as np
-import open3d
+try:
+    import open3d
+except ModuleNotFoundError:
+    open3d = None  # optional point-cloud dep, unused by BLIP2/CLIP scoring
 import os
 
 class IO:

@@ -28,8 +28,14 @@ from lavis.processors.gpt_processors import (
     GPTDialogueProcessor,
 )
 from lavis.processors.clip_processors import ClipImageTrainProcessor
-from lavis.processors.audio_processors import BeatsAudioProcessor
-from lavis.processors.ulip_processors import ULIPPCProcessor
+try:
+    from lavis.processors.audio_processors import BeatsAudioProcessor
+except (ImportError, ModuleNotFoundError):
+    BeatsAudioProcessor = None  # optional audio processor
+try:
+    from lavis.processors.ulip_processors import ULIPPCProcessor
+except (ImportError, ModuleNotFoundError):
+    ULIPPCProcessor = None  # optional point-cloud processor (open3d)
 from lavis.processors.instruction_text_processors import (
     BlipInstructionProcessor,
 )
