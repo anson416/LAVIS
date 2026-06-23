@@ -146,13 +146,13 @@ conda activate lavis
 2. Install from git
 
 ```bash
-pip install salesforce-lavis@git+https://github.com/anson416/LAVIS.git
+pip install salesforce-lavis@git+https://github.com/salesforce/LAVIS.git
 ```
     
 3. Or, for development, you may build from source
 
 ```bash
-git clone https://github.com/anson416/LAVIS.git
+git clone https://github.com/salesforce/LAVIS.git
 cd LAVIS
 pip install -e .
 ```
